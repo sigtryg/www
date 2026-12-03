@@ -1,0 +1,31 @@
+# Déploie public/ vers Cloudflare Pages (projet sigtryg-www → sigtryg.ca).
+name: Deploy Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: pages-sigtryg-www
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publish to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy public --project-name=sigtryg-www --commit-dirty=true
+          # Première fois : créer le projet Pages dans le dashboard CF
+          # (ou `wrangler pages project create sigtryg-www`) puis brancher le domaine.
