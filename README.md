@@ -3,42 +3,50 @@
 Site marketing **statique** de Sigtryg (hors monorepo Pelican).
 
 - Sources : `public/`
-- Hébergement : **Cloudflare Pages** (`sigtryg-www`)
-- CI : `.github/workflows/deploy-pages.yml` sur push `main`
+- Déploiement principal : **GitHub Pages** (push `main`)
+- Optionnel : **Cloudflare Pages** (`workflow_dispatch` + secrets)
 
 ## Aperçu local
 
 ```bash
 npx --yes serve public -p 4173
-# → http://127.0.0.1:4173
 ```
 
-## Secrets GitHub (repo `sigtryg/www`)
+## GitHub Pages (actif)
 
-| Secret | Rôle |
+1. Repo **public** (Pages gratuit pour les orgs Free).
+2. Settings → Pages → Source = **GitHub Actions**.
+3. Après deploy : URL du type `https://sigtryg.github.io/www/`  
+   (ou racine user/org pages selon config).
+
+### Domaine `sigtryg.ca`
+
+Dans Cloudflare DNS (zone déjà chez CF) :
+
+| Type | Nom | Cible |
+|---|---|---|
+| CNAME | `@` ou `www` | `sigtryg.github.io` |
+
+Puis GitHub → Settings → Pages → **Custom domain** → `sigtryg.ca` (HTTPS).
+
+Si apex `@` : utilise un enregistrement CNAME flatten Cloudflare vers `sigtryg.github.io`.
+
+## Cloudflare Pages (optionnel)
+
+Secrets repo :
+
+| Secret | |
 |---|---|
-| `CLOUDFLARE_API_TOKEN` | Token API avec **Account · Cloudflare Pages · Edit** (+ Zone DNS si tu gères le custom domain en API) |
-| `CLOUDFLARE_ACCOUNT_ID` | ID compte Cloudflare |
+| `CLOUDFLARE_API_TOKEN` | Account · Cloudflare Pages · Edit |
+| `CLOUDFLARE_ACCOUNT_ID` | ID compte CF |
 
-Le token Pelican `cloudflare_token` (zone `sigtryg.ca`) peut convenir s’il a déjà Pages Edit ; sinon crée un token dédié « Sigtryg www ».
-
-## Première mise en ligne
-
-1. Créer le projet Pages (une fois) :
-   ```bash
-   npx wrangler pages project create sigtryg-www --production-branch=main
-   ```
-2. Ajouter les secrets repo ci-dessus.
-3. Push sur `main` (ou *Actions → Deploy Cloudflare Pages → Run*).
-4. Domaine custom dans Cloudflare Pages → **Custom domains** → `sigtryg.ca` (+ `www` si voulu).  
-   La zone DNS `sigtryg.ca` est déjà chez Cloudflare (voir Pelican `SES_SIGTRYG_DNS.md`).
+Créer une fois le projet : `npx wrangler pages project create sigtryg-www`  
+Puis Actions → **Deploy Cloudflare Pages** → Run.
 
 ## Contenu
 
 | Fichier | |
 |---|---|
 | `index.html` | Accueil |
-| `privacy.html` | Confidentialité (ébauche Loi 25) |
-| `_headers` | CSP / sécurité Pages |
-
-Pas de build step : HTML/CSS only.
+| `privacy.html` | Confidentialité |
+| `_headers` | Utile surtout sur CF Pages |
